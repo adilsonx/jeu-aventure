@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les flèches de Valbrume</title>
+<meta name="claude:search" content="Jeu d'aventure 3D à la troisième personne, en français, jouable dans le navigateur. On incarne un archer hors-la-loi sur une grande île : arc, pistolet-mitrailleur, magie, chasse, minage, maisons à fouiller, poursuites avec la police. Ville, châteaux, montagnes, fleuves, passages secrets et camp militaire à explorer. Voitures, motos, buggys, jet-skis, bateaux, tanks, drone et hélicoptère à piloter. Carte, missions, boutique.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="css/jeu.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Vue du jeu"></canvas>
+<div id="voile"></div>
+<div id="noir"></div>
+
+<main id="titre">
+  <div class="affiche">
+    <h1>Les flèches de Valbrume</h1>
+    <p class="accroche">Une île, deux villes, deux châteaux, un camp militaire, et tout ce qui roule, vole ou flotte est à emprunter.</p>
+    <div id="charge"><div class="rail"><i id="avance"></i></div><p id="etat">Préparation de l’île</p></div>
+    <div id="choix" hidden>
+      <button id="continuer" class="principal" hidden>Continuer la partie</button>
+      <button id="nouvelle" class="principal">Commencer l’aventure</button>
+    </div>
+    <dl id="touches">
+      <div><dt>Z Q S D</dt><dd>Se déplacer, conduire, naviguer, piloter</dd></div>
+      <div><dt>Trackpad</dt><dd>Regarder et viser, ou les flèches du clavier</dd></div>
+      <div><dt>R</dt><dd>Tirer, lancer un sort, miner. Arc : R bande, R tire</dd></div>
+      <div><dt>A</dt><dd>Arme ou pouvoir suivant (ou 1 à 9)</dd></div>
+      <div><dt>E</dt><dd>Ouvrir, fouiller, monter à bord, passages secrets</dd></div>
+      <div><dt>Espace</dt><dd>Sauter, frein à main, monter en vol</dd></div>
+      <div><dt>C</dt><dd>S’accroupir, se cacher, descendre en vol</dd></div>
+      <div><dt>Maj</dt><dd>Sprinter</dd></div>
+      <div><dt>Clic droit</dt><dd>Viser de près</dd></div>
+      <div><dt>F</dt><dd>Manger de la viande</dd></div>
+      <div><dt>M</dt><dd>Carte</dd></div>
+      <div><dt>Échap</dt><dd>Pause</dd></div>
+    </dl>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <canvas id="boussole" width="720" height="76" aria-hidden="true"></canvas>
+  <section id="mission"><h2 id="mTitre"></h2><p id="mTexte"></p></section>
+  <section id="droite"><div id="etoiles" role="img" aria-label="Niveau de recherche"></div><p id="police"></p><p id="argent"></p></section>
+  <section id="gauche"><canvas id="mini" width="360" height="360" aria-hidden="true"></canvas>
+    <div class="jauge vie"><i id="jVie"></i></div><div class="jauge souffle"><i id="jSouffle"></i></div><div class="jauge mana"><i id="jMana"></i></div></section>
+  <section id="bas"><div id="compteur" hidden><b id="vit">0</b><span>km/h</span><span id="alt"></span><div class="jauge etat" hidden><i id="jEtat"></i></div></div><div id="arme"><svg id="icArc" viewBox="0 0 64 64" aria-hidden="true"></svg><div><strong id="nomArc"></strong><span id="nFleches"></span><span id="nViande"></span></div></div></section>
+  <div id="viseur"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="action" hidden><kbd id="aTouche">E</kbd><span id="aTexte"></span><i id="aJauge"></i></div>
+  <div id="arret" hidden><strong>Échappe-toi !</strong><div class="rail"><i id="jArret"></i></div></div>
+  <div id="barre" role="toolbar" aria-label="Armes et pouvoirs"></div>
+  <div id="messages" aria-live="polite"></div>
+  <div id="lieu"></div>
+</div>
+
+<div id="tactile" hidden><div id="stick"><i></i></div><div id="boutons"><button data-t="tir">Tirer</button><button data-t="pause">Pause</button><button data-t="e">Action</button><button data-t="saut">Sauter</button><button data-t="c">Baisser</button><button data-t="arc">Arme</button><button data-t="f">Manger</button><button data-t="m">Carte</button></div></div>
+
+<dialog id="pause"><h2>Pause</h2><button id="reprendre" class="principal">Reprendre</button><label>Sensibilité de la souris <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label><label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7"></label><label>Qualité <select id="qual"><option value="auto">Automatique</option><option value="haute">Haute</option><option value="basse">Basse</option></select></label><button id="recommencer">Recommencer depuis le début</button>
+<p class="credits">Personnages et animations : Quaternius (CC0). Voiture : « Car Concept », Khronos Group, d’après Unity Fan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modifiée. Moteur : three.js.</p></dialog>
+<dialog id="carte"><header><h2>Île de Valbrume</h2><button class="fermer">Fermer</button></header><canvas id="grande" width="1100" height="1100"></canvas></dialog>
+<dialog id="boutique"><header><h2>Le receleur</h2><p id="bArgent"></p><button class="fermer">Fermer</button></header><div id="bVente"></div><div id="bListe"></div></dialog>
+<dialog id="fin"><h2 id="fTitre"></h2><p id="fTexte"></p><dl id="fStats"></dl><button class="principal fermer">Continuer à explorer l’île</button></dialog>
+<script type="module" src="js/moteur.js"></script>
+</body>
+</html>
